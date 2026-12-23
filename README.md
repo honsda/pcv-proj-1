@@ -12,6 +12,9 @@ kaki menyeberang lewat zebra cross. Kamu mengatur pejalan kaki dengan
 
 Kena mobil = **Tertabrak**, sampai seberang = **Selamat**.
 
+**Menang** kalau 10 pejalan kaki selamat. **Kalah** kalau 3 kali tertabrak.
+Setelah selesai: `SPASI` = main lagi, `R` = kalibrasi ulang.
+
 ## Jalankan
 
 ```bash
@@ -26,8 +29,8 @@ python main.py
    1. kosongkan kedua kotak → direkam sebagai "tidak ada tangan"
    2. angkat tangan di kotak **KIRI** → direkam sebagai "ada tangan"
    3. angkat tangan di kotak **KANAN** → direkam sebagai "ada tangan"
-3. **Game** — kotak dianggap `1` (true) kalau lebih dari separuh isinya mirip
-   warna tangan hasil rekaman, bukan warna kotak kosong hasil rekaman.
+3. **Game** — kotak dianggap `1` (true) kalau cukup banyak isinya mirip warna
+   tangan hasil rekaman, bukan warna kotak kosong hasil rekaman (default 30%).
 
 Saat kalibrasi, kotak yang sedang direkam ditandai kuning di jendela **Kamera**.
 Tekan `R` saat bermain untuk kalibrasi ulang. `q` / `ESC` untuk keluar.
@@ -76,18 +79,23 @@ Pilih salah satu index / nama itu. `python main.py` tanpa argumen memakai
 ## Tips
 
 - Rekam dengan latar kotak yang tidak berubah-ubah (dinding polos paling aman).
-- Isi kotak sampai lebih dari separuh — ujung jari saja tidak cukup.
+- Isi kotak dengan tangan. Angka `(%)` di jendela Kamera = porsi kotak yang
+  mirip warna tangan hasil rekaman. Kalau terasa kurang sensitif, tekan `[`
+  saat bermain atau turunkan `HAND_MAJORITY`.
 - Kalau warna tangan mirip latar, deteksi jadi ragu-ragu; pakai sarung tangan
   atau kertas warna yang kontras.
 
 ## Pengaturan di `main.py`
 
 - `REC_FRAMES` — jumlah frame yang direkam per langkah kalibrasi.
-- `HAND_MAJORITY` — porsi minimal kotak yang harus mirip tangan (default 0,50).
+- `HAND_MAJORITY` — porsi minimal kotak yang harus mirip tangan (default 0,30).
+  Saat bermain bisa diubah langsung: `[` turunkan, `]` naikkan (langkah 5%).
 - `BOX_LEFT`, `BOX_RIGHT` — posisi & ukuran kotak di tampilan kamera.
 - `CAMERA` — index angka (`0`, `1`, ...) atau nama kamera (`"OBS Virtual Camera"`).
   Bisa juga lewat terminal: `python main.py "OBS Virtual Camera"`.
 - `CAR_GAP`, `CAR_SPEED`, `PED_SPEED`, `MAX_PEDS` — tingkat kesulitan.
+- `WIN_SAVED` — jumlah pejalan kaki selamat untuk menang (default 10).
+- `MAX_CRASH` — jumlah tertabrak sebelum kalah (default 3).
 
 ## Isi folder
 

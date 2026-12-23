@@ -12,7 +12,7 @@ REC_FRAMES = 20
 BOX_LEFT = (25, 95, 135, 205)
 BOX_RIGHT = (225, 95, 335, 205)
 
-HAND_MAJORITY = 0.50
+HAND_MAJORITY = 0.30
 
 GAME_W, GAME_H = 900, 520
 ROAD_TOP, ROAD_BOTTOM = 200, 370
@@ -24,6 +24,8 @@ PED_GAP = (1.4, 2.6)
 CAR_SPEED = (120, 200)
 PED_SPEED = (105, 135)
 MAX_PEDS = 5
+WIN_SAVED = 10
+MAX_CRASH = 3
 
 BG = (40, 42, 46)
 SIDEWALK = (92, 94, 98)
@@ -194,7 +196,8 @@ class Game:
             mode, mc = "PEJALAN KAKI: ACAK", YELLOW
         text_right(img, mode, GAME_W - 16, 44, mc, 0.7, 2)
 
-        text(img, "Selamat: %d    Tertabrak: %d" % (self.saved, self.crashed),
+        text(img, "Selamat: %d/%d    Tertabrak: %d/%d" %
+             (self.saved, WIN_SAVED, self.crashed, MAX_CRASH),
              (16, GAME_H - 18), WHITE, 0.7)
         text_right(img, "tangan di KIRI = stop, tangan di KANAN = jalan",
                    GAME_W - 16, GAME_H - 18, GREY, 0.5)
@@ -234,7 +237,20 @@ def screen_cal(step, rec):
         cv2.rectangle(img, (300, 360),
                       (300 + 300 * rec // REC_FRAMES, 382), GREEN, -1)
     if step > 0:
-        text_center(img, "isi kotak sampai lebih dari separuh", 470, GREY, 0.6)
+        text_center(img, "penuhi kotak dengan tangan", 470, GREY, 0.6)
+    return img
+
+
+def screen_over(game):
+    win = game.saved >= WIN_SAVED
+    img = np.full((GAME_H, GAME_W, 3), BG, np.uint8)
+    text_center(img, "KAMU MENANG!" if win else "GAME OVER", 180,
+                GREEN if win else RED, 1.6, 4)
+    text_center(img, "Selamat: %d / %d    Tertabrak: %d / %d" %
+                (game.saved, WIN_SAVED, game.crashed, MAX_CRASH),
+                280, WHITE, 0.8, 2)
+    text_center(img, "SPASI = main lagi", 390, YELLOW, 0.8, 2)
+    text_center(img, "R = kalibrasi ulang", 430, GREY, 0.6)
     return img
 
 
@@ -302,6 +318,7 @@ def main():
     hand = [None, None]
     acc = [np.zeros(3, np.float32), np.zeros(3, np.float32)]
     state, step, rec = "menu", 0, 0
+    thr = HAND_MAJORITY
     last = time.perf_counter()
 
     while True:
@@ -316,22 +333,27 @@ def main():
             screen = screen_menu()
             draw_camera(cam, "KIRI", "KANAN", WHITE, WHITE)
 
-        elif state == "game":
+        elif state == "game" or state == "over":
             rl = hand_ratio(cam, BOX_LEFT, bg[0], hand[0])
             rr = hand_ratio(cam, BOX_RIGHT, bg[1], hand[1])
-            left_on = rl > HAND_MAJORITY
-            right_on = rr > HAND_MAJORITY
+            left_on = rl > thr
+            right_on = rr > thr
 
-            now = time.perf_counter()
-            game.update(min(0.05, now - last), left_on, right_on)
-            last = now
+            if state == "game":
+                now = time.perf_counter()
+                game.update(min(0.05, now - last), left_on, right_on)
+                last = now
+                if game.saved >= WIN_SAVED or game.crashed >= MAX_CRASH:
+                    state = "over"
 
-            screen = game.draw(left_on, right_on, rl, rr)
+            screen = (screen_over(game) if state == "over"
+                      else game.draw(left_on, right_on, rl, rr))
             draw_camera(cam, "KIRI %d (%.0f%%)" % (left_on, rl * 100),
                         "KANAN %d (%.0f%%)" % (right_on, rr * 100),
                         GREEN if left_on else RED,
                         GREEN if right_on else RED,
-                        hint="q / ESC keluar, R kalibrasi ulang")
+                        hint="q/ESC keluar | R kalibrasi | [ ] ambang %d%%"
+                             % (thr * 100))
 
         else:
             if state == "cal_rec":
@@ -373,9 +395,14 @@ def main():
                 acc[1][:] = 0
                 rec = 0
                 state = "cal_rec"
-        elif key == ord("r") and state == "game":
+            elif state == "over":
+                game = Game()
+                state = "game"
+        elif key == ord("r") and state in ("game", "over"):
             state, step, rec = "menu", 0, 0
             game = Game()
+        elif key in (ord("["), ord("]")):
+            thr = min(0.95, max(0.05, thr + (0.05 if key == ord("]") else -0.05)))
 
     cap.release()
     cv2.destroyAllWindows()
