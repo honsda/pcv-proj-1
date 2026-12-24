@@ -97,9 +97,20 @@ Pilih salah satu index / nama itu. `python main.py` tanpa argumen memakai
 - `WIN_SAVED` — jumlah pejalan kaki selamat untuk menang (default 10).
 - `MAX_CRASH` — jumlah tertabrak sebelum kalah (default 3).
 
+## Laporan
+
+Laporan proyek (bahasa Indonesia) ada di:
+
+- [`laporan/LAPORAN.docx`](laporan/LAPORAN.docx) — versi dokumen (Word/PDF)
+- [`LAPORAN.md`](LAPORAN.md) — versi Markdown (tampil langsung di GitHub)
+- `laporan/img/` — gambar tampilan menu, kalibrasi, kamera, permainan, dan layar akhir
+
 ## Isi folder
 
 ```
 main.py            satu file, semua logika + tampilan (tanpa pipeline)
-requirements.txt   opencv-python, numpy
+requirements.txt   opencv-python, numpy, pygrabber
+README.md          petunjuk singkat
+LAPORAN.md         laporan proyek (Markdown)
+laporan/           LAPORAN.docx + img/
 ```
